@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Synapse Neural Interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171C;
+    --panel:#1E2229;
+    --panel-2:#252A32;
+    --line: rgba(236,234,228,0.10);
+    --line-strong: rgba(236,234,228,0.18);
+    --text:#ECEAE4;
+    --text-dim: rgba(236,234,228,0.58);
+    --text-faint: rgba(236,234,228,0.34);
+    --amber:#FF7A45;
+    --amber-dim: rgba(255,122,69,0.15);
+    --cyan:#5EEAD4;
+    --cyan-dim: rgba(94,234,212,0.15);
+    --scar:#FF4D6D;
+    --serif: 'Newsreader', Georgia, serif;
+    --display: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--serif);
+    font-size:17px;
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* faint circuit-vein background texture */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(255,122,69,0.05), transparent 40%),
+      radial-gradient(circle at 85% 70%, rgba(94,234,212,0.05), transparent 40%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  a{color:inherit;}
+
+  img,svg{display:block;max-width:100%;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  ::selection{background:var(--amber); color:#14171C;}
+
+  :focus-visible{
+    outline:2px solid var(--cyan);
+    outline-offset:3px;
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+  }
+
+  h1,h2,h3{
+    font-family:var(--display);
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    backdrop-filter:blur(14px);
+    background:rgba(20,23,28,0.72);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:74px;
+  }
+  .logo{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:19px;
+    letter-spacing:0.02em;
+    display:flex; align-items:center; gap:9px;
+  }
+  .logo .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 10px var(--amber);
+    animation:pulse-dot 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse-dot{
+    0%,100%{opacity:1; transform:scale(1);}
+    50%{opacity:0.4; transform:scale(0.7);}
+  }
+  .navlinks{
+    display:flex; gap:36px;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+  }
+  .navlinks a{
+    text-decoration:none;
+    color:var(--text-dim);
+    position:relative;
+    padding-bottom:4px;
+    transition:color 0.25s ease;
+  }
+  .navlinks a:hover{color:var(--text);}
+  .navlinks a::after{
+    content:"";
+    position:absolute; left:0; bottom:0;
+    width:0; height:1px;
+    background:var(--cyan);
+    transition:width 0.25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:11px 22px;
+    border-radius:2px;
+    border:1px solid var(--line-strong);
+    cursor:pointer;
+    transition:all 0.25s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:transparent;
+    color:var(--text);
+  }
+  .btn:hover{border-color:var(--cyan); color:var(--cyan);}
+  .btn-primary{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:#14171C;
+    font-weight:600;
+  }
+  .btn-primary:hover{
+    background:#ff8f61;
+    border-color:#ff8f61;
+    color:#14171C;
+    box-shadow:0 0 24px rgba(255,122,69,0.4);
+  }
+  .navcta{display:none;}
+  @media (min-width:860px){ .navcta{display:inline-flex;} }
+  .navlinks{display:none;}
+  @media (min-width:860px){ .navlinks{display:flex;} }
+
+  .menu-btn{
+    display:flex; background:none; border:none; color:var(--text); cursor:pointer;
+  }
+  @media (min-width:860px){ .menu-btn{display:none;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:100px 0 120px;
+    z-index:1;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:48px;
+    align-items:end;
+  }
+  @media (min-width:960px){
+    .hero-grid{grid-template-columns:1.4fr 0.9fr;}
+  }
+
+  .hero h1{
+    font-size:clamp(40px, 6.4vw, 78px);
+    line-height:1.03;
+    margin:22px 0 26px;
+    max-width:15ch;
+  }
+  .hero h1 em{
+    font-style:italic;
+    font-family:var(--serif);
+    font-weight:500;
+  }
+  .fuse{
+    font-family:var(--mono);
+    font-weight:500;
+    color:var(--amber);
+    letter-spacing:-0.01em;
+  }
+
+  .hero p.lede{
+    font-size:19px;
+    color:var(--text-dim);
+    max-width:46ch;
+    margin-bottom:36px;
+  }
+
+  .hero-ctas{
+    display:flex; gap:14px; flex-wrap:wrap;
+    margin-bottom:8px;
+  }
+
+  .hero-side{
+    border:1px solid var(--line);
+    background:var(--panel);
+    border-radius:4px;
+    padding:26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-side::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent, rgba(94,234,212,0.04));
+    pointer-events:none;
+  }
+  .hero-side .cap{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:16px;
+    display:flex; justify-content:space-between;
+  }
+  .waveform{width:100%; height:64px; margin-bottom:18px;}
+  .waveform path{
+    fill:none;
+    stroke:var(--cyan);
+    stroke-width:1.6;
+    stroke-linecap:round;
+    filter:drop-shadow(0 0 5px rgba(94,234,212,0.5));
+  }
+  .vitals-rows{display:grid; gap:12px;}
+  .vitals-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:var(--mono); font-size:13px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .vitals-row:last-child{border-bottom:none; padding-bottom:0;}
+  .vitals-row .label{color:var(--text-faint); letter-spacing:0.05em;}
+  .vitals-row .val{color:var(--text); font-weight:500;}
+  .vitals-row .val.amber{color:var(--amber);}
+  .vitals-row .val.cyan{color:var(--cyan);}
+
+  /* ---------- SCAN LINE fixed strip ---------- */
+  .scan-strip{
+    position:fixed;
+    right:0; top:0; bottom:0;
+    width:3px;
+    background:linear-gradient(180deg, transparent, var(--cyan-dim), transparent);
+    z-index:5;
+    pointer-events:none;
+    display:none;
+  }
+  @media (min-width:1300px){ .scan-strip{display:block;} }
+  .scan-strip::after{
+    content:"";
+    position:absolute; left:0; width:100%; height:120px;
+    background:linear-gradient(180deg, transparent, var(--cyan), transparent);
+    opacity:0.7;
+    animation:scan-move 6s linear infinite;
+  }
+  @keyframes scan-move{
+    0%{top:-120px;}
+    100%{top:100%;}
+  }
+
+  /* ---------- SECTION shared ---------- */
+  section{
+    position:relative; z-index:1;
+    padding:100px 0;
+    border-top:1px solid var(--line);
+  }
+  .section-head{
+    display:flex; flex-direction:column; gap:16px;
+    margin-bottom:60px;
+    max-width:640px;
+  }
+  .section-head h2{
+    font-size:clamp(30px,4vw,44px);
+    line-height:1.08;
+  }
+  .section-head p{
+    color:var(--text-dim);
+    font-size:17px;
+  }
+
+  /* reveal on scroll */
+  .reveal{
+    opacity:0; transform:translateY(18px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- FEATURES (anatomical scan list) ---------- */
+  .features{
+    display:grid;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  @media (min-width:800px){
+    .features{grid-template-columns:repeat(3,1fr);}
+  }
+  .feature{
+    background:var(--bg);
+    padding:36px 30px;
+    position:relative;
+    transition:background 0.3s ease;
+  }
+  .feature:hover{background:var(--panel);}
+  .feature .idx{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    letter-spacing:0.1em;
+    margin-bottom:22px;
+    display:block;
+  }
+  .feature .icon{
+    width:38px; height:38px;
+    margin-bottom:22px;
+    color:var(--amber);
+  }
+  .feature h3{
+    font-size:20px;
+    margin-bottom:12px;
+    font-weight:600;
+  }
+  .feature p{
+    color:var(--text-dim);
+    font-size:15px;
+  }
+
+  /* ---------- SPECS (medical/technical table) ---------- */
+  .specs-wrap{
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--panel);
+  }
+  .specs-header-row{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    padding:16px 26px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .spec-row{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    padding:20px 26px;
+    border-bottom:1px solid var(--line);
+    align-items:center;
+    transition:background 0.25s ease;
+  }
+  .spec-row:hover{background:var(--panel-2);}
+  .spec-row:last-child{border-bottom:none;}
+  .spec-row .name{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:16px;
+  }
+  .spec-row .name span{
+    display:block;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:13px;
+    color:var(--text-faint);
+    margin-top:3px;
+  }
+  .spec-row .value{
+    font-family:var(--mono);
+    font-size:15px;
+    color:var(--cyan);
+    text-align:right;
+  }
+
+  /* ---------- LOGS / testimonials ---------- */
+  .logs{
+    display:grid;
+    gap:22px;
+  }
+  @media (min-width:800px){
+    .logs{grid-template-columns:repeat(3,1fr);}
+  }
+  .log{
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px;
+    background:var(--panel);
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .log .meta{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.06em;
+  }
+  .log .meta .status{color:var(--amber);}
+  .log p.entry{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:16.5px;
+    color:var(--text);
+    flex:1;
+  }
+  .log .who{
+    font-family:var(--display);
+    font-size:13px;
+    color:var(--text-dim);
+    display:flex; align-items:center; gap:10px;
+  }
+  .log .who .ring{
+    width:26px; height:26px;
+    border-radius:50%;
+    border:1.4px solid var(--cyan);
+    position:relative;
+    flex-shrink:0;
+  }
+  .log .who .ring::after{
+    content:"";
+    position:absolute; inset:5px;
+    border-radius:50%;
+    background:var(--cyan);
+    opacity:0.5;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta-section{
+    text-align:center;
+    padding-top:110px;
+    padding-bottom:120px;
+  }
+  .cta-section h2{
+    font-size:clamp(32px,5vw,54px);
+    max-width:18ch;
+    margin:0 auto 20px;
+    line-height:1.06;
+  }
+  .cta-section p{
+    color:var(--text-dim);
+    max-width:48ch;
+    margin:0 auto 40px;
+    font-size:17px;
+  }
+  .cta-form{
+    display:flex;
+    gap:10px;
+    max-width:440px;
+    margin:0 auto;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .cta-form input[type="email"]{
+    flex:1;
+    min-width:220px;
+    background:var(--panel);
+    border:1px solid var(--line-strong);
+    border-radius:2px;
+    padding:13px 16px;
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:14px;
+  }
+  .cta-form input::placeholder{color:var(--text-faint);}
+  .cta-form input:focus{outline:2px solid var(--cyan); outline-offset:2px;}
+  .cta-note{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    margin-top:16px;
+  }
+  .form-success{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--cyan);
+    margin-top:16px;
+    display:none;
+  }
+  .form-success.show{display:block;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:44px 0;
+  }
+  .footer-row{
+    display:flex; flex-direction:column; gap:20px;
+    align-items:flex-start;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  @media (min-width:700px){
+    .footer-row{flex-direction:row; align-items:center;}
+  }
+  .footer-row a{text-decoration:none; color:var(--text-faint); transition:color 0.2s ease;}
+  .footer-row a:hover{color:var(--cyan);}
+  .footer-links{display:flex; gap:22px; flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<div class="scan-strip" aria-hidden="true"></div>
+
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <div class="logo"><span class="dot" aria-hidden="true"></span>NEXUS</div>
+    <div class="navlinks">
+      <a href="#interface">Interface</a>
+      <a href="#specs">Specs</a>
+      <a href="#logs">Patient logs</a>
+      <a href="#begin">Begin</a>
+    </div>
+    <a href="#begin" class="btn btn-primary navcta">Request access</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Synapse OS — Cohort 04 open</span>
+        <h1>Where flesh ends<br>and <span class="fuse">thought_</span><em>begins</em>.</h1>
+        <p class="lede">Synapse is a cortical interface that reads intention before it becomes movement. No keyboard, no gesture, no delay — just the line between you and the machine, quietly erased.</p>
+        <div class="hero-ctas">
+          <a href="#begin" class="btn btn-primary">Request access</a>
+          <a href="#interface" class="btn">See the interface ↓</a>
+        </div>
+      </div>
+
+      <div class="hero-side reveal">
+        <div class="cap"><span>Live telemetry</span><span>Unit 07-A</span></div>
+        <svg class="waveform" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+          <path id="wavepath" d="M0,32 L20,32 L30,10 L40,54 L50,32 L70,32 L80,20 L90,44 L100,32 L300,32" />
+        </svg>
+        <div class="vitals-rows">
+          <div class="vitals-row"><span class="label">Neural sync</span><span class="val cyan" id="sync-val">98.6%</span></div>
+          <div class="vitals-row"><span class="label">Signal latency</span><span class="val">1.2 ms</span></div>
+          <div class="vitals-row"><span class="label">Cortical temp</span><span class="val">37.1°C</span></div>
+          <div class="vitals-row"><span class="label">Rejection risk</span><span class="val amber">0.03%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interface">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The interface</span>
+        <h2>Three ways in, one point of contact.</h2>
+        <p>Synapse doesn't add a device to your body. It removes the translation layer between your intention and everything you touch.</p>
+      </div>
+
+      <div class="features reveal">
+        <div class="feature">
+          <span class="idx">01 · Implant</span>
+          <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="20" cy="20" r="9"/>
+            <path d="M20 2v9M20 29v9M2 20h9M29 20h9M8 8l6 6M32 8l-6 6M8 32l6-6M32 32l-6-6"/>
+          </svg>
+          <h3>A coin, not a cage</h3>
+          <p>The mesh sits flush against the cortex — 4mm thick, fully bio-inert, placed in a 40-minute outpatient procedure.</p>
+        </div>
+        <div class="feature">
+          <span class="idx">02 · Signal</span>
+          <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M4 24l6-14 6 20 6-26 6 20 6-14 6 8"/>
+          </svg>
+          <h3>Intention, decoded</h3>
+          <p>1,024 channels read pre-motor activity directly — the interface responds to what you mean to do, not what you manage to type.</p>
+        </div>
+        <div class="feature">
+          <span class="idx">03 · Bridge</span>
+          <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <rect x="5" y="14" width="12" height="12" rx="2"/>
+            <rect x="23" y="14" width="12" height="12" rx="2"/>
+            <path d="M17 20h6"/>
+          </svg>
+          <h3>Reversible by design</h3>
+          <p>Every implant ships with a physical release protocol. Nothing about Synapse is permanent unless you decide it should be.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="specs">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Chart 07-A</span>
+        <h2>Specification, not speculation.</h2>
+        <p>Every number below is measured, not marketed. Full trial data available on request.</p>
+      </div>
+
+      <div class="specs-wrap reveal">
+        <div class="specs-header-row"><span>Parameter</span><span style="text-align:right;">Reading</span></div>
+        <div class="spec-row">
+          <div class="name">Channel count<span>Independent read/write electrodes</span></div>
+          <div class="value">1,024</div>
+        </div>
+        <div class="spec-row">
+          <div class="name">Signal latency<span>Intention to actuation</span></div>
+          <div class="value">1.2 ms</div>
+        </div>
+        <div class="spec-row">
+          <div class="name">Power<span>Inductive charge, worn overnight</span></div>
+          <div class="value">96 hrs / charge</div>
+        </div>
+        <div class="spec-row">
+          <div class="name">Biocompatibility<span>Cortical mesh substrate</span></div>
+          <div class="value">Class III inert</div>
+        </div>
+        <div class="spec-row">
+          <div class="name">Procedure time<span>Outpatient, local anesthesia</span></div>
+          <div class="value">40 min</div>
+        </div>
+        <div class="spec-row">
+          <div class="name">Explant option<span>Full physical reversal</span></div>
+          <div class="value">Always available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="logs">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Patient logs</span>
+        <h2>Four months in, in their own words.</h2>
+        <p>Entries pulled directly from the Cohort 03 journal, lightly edited for length.</p>
+      </div>
+
+      <div class="logs reveal">
+        <div class="log">
+          <div class="meta"><span>DAY 118</span><span class="status">SYNC 99.1%</span></div>
+          <p class="entry">I stopped noticing the interface around week six. Now I only notice when it's off — like a limb gone quiet.</p>
+          <div class="who"><span class="ring"></span>R. Adeyemi, composer</div>
+        </div>
+        <div class="log">
+          <div class="meta"><span>DAY 94</span><span class="status">SYNC 97.8%</span></div>
+          <p class="entry">Typing was never the bottleneck. Deciding was. Synapse just gets out of the way faster than my own hands did.</p>
+          <div class="who"><span class="ring"></span>M. Okafor, surgeon</div>
+        </div>
+        <div class="log">
+          <div class="meta"><span>DAY 61</span><span class="status">SYNC 96.4%</span></div>
+          <p class="entry">The reversal test on day 40 mattered more to me than the implant itself. Knowing the door stays open changed how I trusted it.</p>
+          <div class="who"><span class="ring"></span>J. Lindqvist, pilot</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="begin" class="cta-section">
+    <div class="wrap">
+      <span class="eyebrow" style="justify-content:center;">Cohort 04 · 240 seats</span>
+      <h2 style="margin-top:22px;">Begin the integration.</h2>
+      <p>Leave your signal and we'll route you to a screening consultation. No commitment until your compatibility scan clears.</p>
+      <form class="cta-form" id="signup-form">
+        <input type="email" placeholder="you@domain.com" required aria-label="Email address">
+        <button type="submit" class="btn btn-primary">Join the queue</button>
+      </form>
+      <div class="cta-note">Screening required. Not available in all regions.</div>
+      <div class="form-success" id="form-success">✓ Signal received. Check your inbox for the next step.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>© 2026 NEXUS Neurotechnologies. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#interface">Interface</a>
+      <a href="#specs">Specs</a>
+      <a href="#logs">Logs</a>
+      <a href="#begin">Begin</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  },{threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // animated waveform redraw
+  const wavePaths = [
+    "M0,32 L20,32 L30,10 L40,54 L50,32 L70,32 L80,20 L90,44 L100,32 L300,32",
+    "M0,32 L20,32 L28,16 L36,48 L44,24 L60,32 L72,14 L84,46 L96,32 L300,32",
+    "M0,32 L20,32 L30,22 L40,42 L50,18 L65,32 L78,26 L92,38 L104,32 L300,32"
+  ];
+  const wp = document.getElementById('wavepath');
+  let wi = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(wp && !reducedMotion){
+    setInterval(()=>{
+      wi = (wi+1) % wavePaths.length;
+      wp.setAttribute('d', wavePaths[wi]);
+    }, 1400);
+  }
+
+  // ticking sync value
+  const syncEl = document.getElementById('sync-val');
+  if(syncEl && !reducedMotion){
+    setInterval(()=>{
+      const v = (97 + Math.random()*2).toFixed(1);
+      syncEl.textContent = v + '%';
+    }, 2200);
+  }
+
+  // form
+  const form = document.getElementById('signup-form');
+  const success = document.getElementById('form-success');
+  form?.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    success.classList.add('show');
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
